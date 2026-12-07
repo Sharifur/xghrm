@@ -17,9 +17,9 @@
                             <th>Title</th>
                             <th>Category</th>
                             <th>Join Date</th>
-                            <th>Salary</th>
+                            <th v-if="!isProjectManager">Salary</th>
                             <th>Total Leave ( {{ new Date().getFullYear() }} )</th>
-                            <th>Payment Info</th>
+                            <th v-if="!isProjectManager">Payment Info</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -27,18 +27,18 @@
                         <tbody>
                         <tr v-for="employee in employeeList()" v-bind:key="employee.id">
                             <td>{{employee.id}}</td>
-                            <td>{{ employee.name }} <Link v-show="employee?.user" :href="userRoute(employee)"><i class="fas fa-user btn-success text-white btn btn-sm" title="An User" ></i></Link></td>
+                            <td>{{ employee.name }} <Link v-show="employee?.user && !isProjectManager" :href="userRoute(employee)"><i class="fas fa-user btn-success text-white btn btn-sm" title="An User" ></i></Link></td>
                             <td>{{ employee?.category?.title }}</td>
                             <td>{{ new Date(employee.joinDate).toLocaleDateString() }}</td>
-                            <td>{{employee.salary}} BDT</td>
+                            <td v-if="!isProjectManager">{{employee.salary}} BDT</td>
                             <td>{{ employee?.attendance_log ? employee?.attendance_log.length : 0 }}</td>
-                            <td style="max-width: 100px">{{ employee.paymentInfo }}</td>
+                            <td v-if="!isProjectManager" style="max-width: 100px">{{ employee.paymentInfo }}</td>
                             <td><span class="alert" :class="employee.status === 1 ? 'alert-success' : 'alert-danger'">{{employeeStatus(employee.status)}}</span></td>
                             <td>
                                 <Link class="btn btn-secondary m-1" :href="route('admin.employee.view',employee.id)">
                                     <i class="fas fa-eye"></i>
                                 </Link>
-                                <Link as="button" class="btn btn-danger m-1" @click="deleteItem(employee)">
+                                <Link as="button" class="btn btn-danger m-1" @click="deleteItem(employee)" v-if="!isProjectManager">
                                     <i class="fas fa-trash"></i>
                                 </Link>
                                 <Link class="btn btn-info m-1" :href="route('admin.employee.edit',employee.id)">
@@ -63,6 +63,7 @@
 
 <script>
 import {Link, useForm, usePage,Head} from "@inertiajs/inertia-vue3";
+import {computed} from "vue";
 import Pagination from "@/Components/Pagination.vue";
 import AdminMaster from "@/Layouts/AdminMaster.vue";
 import Swal from "sweetalert2";
@@ -79,6 +80,10 @@ export default {
         Head
     },
     setup(){
+        const isProjectManager = computed(() => {
+            return usePage().props.value.auth?.user?.role === 'project-manager';
+        });
+
         function employeeList(){
             console.log(usePage().props.value.allEmployees.data);
             return usePage().props.value.allEmployees.data;
@@ -156,7 +161,8 @@ export default {
             deleteItem,
             employeeStatus,
             userRoute,
-            convertToUser
+            convertToUser,
+            isProjectManager
         }
     }
 }

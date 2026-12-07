@@ -34,6 +34,9 @@ class EmployeeController extends Controller
         $category_list = EmployeeCategory::where('status',1)->get()->map(function ($item){
             return ['value' => $item->id,'label' => $item->title];
         });
+        if ($this->requestedByProjectManager()) {
+            $employeeDetails?->makeHidden(['salary', 'paymentInfo']);
+        }
         return Inertia::render('Backend/Employees/Edit',[
             'category' => $category_list,
             'employeeDetails' => $employeeDetails,
@@ -41,17 +44,35 @@ class EmployeeController extends Controller
     }
     public function view($id){
         $employeeDetails = Employee::with('category')->find($id);
+        if ($this->requestedByProjectManager()) {
+            $employeeDetails?->makeHidden(['salary', 'paymentInfo']);
+        }
         return Inertia::render('Backend/Employees/View',[
             'employeeDetails' => $employeeDetails,
         ]);
     }
 
     public function store(EmployeeRequest $request){
-        Employee::create($request->validated());
+        $data = $request->validated();
+
+        if ($this->requestedByProjectManager()) {
+            // Project managers are not allowed to set salary/payment details.
+            $data['salary'] = 0;
+            $data['paymentInfo'] = null;
+        }
+
+        Employee::create($data);
         return back();
     }
     public function update(EmployeeRequest $request){
-        Employee::find($request->id)->update($request->validated());
+        $data = $request->validated();
+
+        if ($this->requestedByProjectManager()) {
+            // Never let a project manager change sensitive salary information.
+            unset($data['salary'], $data['paymentInfo']);
+        }
+
+        Employee::find($request->id)->update($data);
         return back();
     }
     public function delete(Request $request){
@@ -373,6 +394,13 @@ class EmployeeController extends Controller
         })
         ->orderBy('status','desc')
         ->paginate(10);
+
+        if ($this->requestedByProjectManager()) {
+            $allEmployees->through(function ($employee) {
+                $employee->makeHidden(['salary', 'paymentInfo']);
+                return $employee;
+            });
+        }
         //Attendance
         //todo:: calculate total leave in this year
 
@@ -381,9 +409,12 @@ class EmployeeController extends Controller
         ]);
     }
     public function attenadance_check($id){
-
+        $employee = Employee::find($id);
+        if ($this->requestedByProjectManager()) {
+            $employee?->makeHidden(['salary', 'paymentInfo']);
+        }
         return Inertia::render('Backend/Employees/AttendanceCheck',[
-            'allEmployees' => Employee::find($id)
+            'allEmployees' => $employee
          ]);
     }
 
@@ -400,6 +431,9 @@ class EmployeeController extends Controller
     public function details($id,Request $request){
         $details =  Employee::with('category')->find($id);
         $details->designation = optional($details->category)->title;
+        if ($this->requestedByProjectManager()) {
+            $details->makeHidden(['salary', 'paymentInfo']);
+        }
 
         $logs =  AttendanceLog::query()
             ->where(['employee_id' => $id])
@@ -454,10 +488,13 @@ class EmployeeController extends Controller
         }
 
         //advance salary this month
-        $AdvanceSalary = AdvanceSalary::where(['employee_id' => $id])
-            ->whereMonth("month",Carbon::parse($request->month))
-            ->whereYear('month',Carbon::now()->year)
-            ->get()->pluck("amount")->sum();
+        $AdvanceSalary = null;
+        if (! $this->requestedByProjectManager()) {
+            $AdvanceSalary = AdvanceSalary::where(['employee_id' => $id])
+                ->whereMonth("month",Carbon::parse($request->month))
+                ->whereYear('month',Carbon::now()->year)
+                ->get()->pluck("amount")->sum();
+        }
 
         return response([
             'details' => $details,
@@ -494,6 +531,11 @@ class EmployeeController extends Controller
             'msg' => $msg,
             'type' => $type
         ],200);
+    }
+
+    private function requestedByProjectManager(): bool
+    {
+        return (bool) optional(auth('admin')->user())->isProjectManager();
     }
 
 

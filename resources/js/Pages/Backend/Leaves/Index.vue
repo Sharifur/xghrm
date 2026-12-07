@@ -16,6 +16,7 @@
                             <th>Employee Name</th>
                             <th>Type</th>
                             <th>Date</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </thead>
                         <tbody>
@@ -25,6 +26,12 @@
                                 <td><span class="alert text-capitalize" :class="attendant.type === 'C/In' ? 'alert-success' : 'alert-danger'">{{attendant.type.replace('-',' ')}}</span></td>
                                 <td>{{readableDateFormat(attendant.date_time)}}</td>
                                 <td>
+                                    <span class="alert" :class="attendant.status === 1 ? 'alert-success' : 'alert-warning'">
+                                        {{ attendant.status === 1 ? 'Approved' : 'Pending' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <Link v-if="attendant.status === 0" @click="approveItem(attendant)" class="btn btn-success m-2"><i class="fas fa-check"></i></Link>
                                     <Link @click="deleteItem(attendant)" class="btn btn-danger m-2"><i class="fas fa-trash"></i></Link>
                                 </td>
                             </tr>
@@ -89,6 +96,7 @@ export default {
             {label: 'Leave' , value: 'leave'},
             {label: 'Sick Leave' , value: 'sick-leave'},
             {label: 'Paid Leave' , value: 'paid-leave'},
+            {label: 'Work From Home' , value: 'work-from-home'},
         ];
 
         const newLogData = useForm({
@@ -133,6 +141,27 @@ export default {
                 }
             })
         }
+        function approveItem(item){
+            Swal.fire({
+                title: 'Approve this request?',
+                text: "The employee will be notified.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yes, approve it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    useForm({
+                        id: item.id
+                    }).post(route('admin.employee.attendance.logs.approve'),{
+                        onSuccess: () => {
+                            Swal.fire('Approved','request approved','success');
+                        }
+                    });
+                }
+            })
+        }
         function employeesList(){
             return usePage().props.value.employees
         }
@@ -143,6 +172,7 @@ export default {
             attendancesLink,
             deleteItem,
             addAttendanceLogFormSubmit,
+            approveItem,
             attendanceTypes,
             newLogData,
             employeesList
