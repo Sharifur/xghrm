@@ -76,24 +76,24 @@ jobs:
         run: |
           rsync -az --delete \
             -e "ssh -p ${SSH_PORT}" \
-            --exclude='.env' \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='node_modules' \
-            --exclude='storage' \
-            --exclude='bootstrap/cache' \
-            --exclude='public/uploads' \
-            --exclude='public/attendance-file' \
-            --exclude='public/.well-known' \
-            --exclude='.well-known' \
-            --exclude='.ftp-deploy-sync-state.json' \
-            --exclude='.ftpquota' \
-            --exclude='.DS_Store' \
+            --exclude='/.env' \
+            --exclude='/.git' \
+            --exclude='/.github' \
+            --exclude='/node_modules' \
+            --exclude='/storage' \
+            --exclude='/bootstrap/cache' \
+            --exclude='/public/uploads' \
+            --exclude='/public/attendance-file' \
+            --exclude='/public/.well-known' \
+            --exclude='/.well-known' \
+            --exclude='/.ftp-deploy-sync-state.json' \
+            --exclude='/.ftpquota' \
+            --exclude='/.DS_Store' \
             --exclude='/index.php' \
             --exclude='/*.zip' \
-            --exclude='tests' \
-            --exclude='phpunit.xml' \
-            --exclude='docs' \
+            --exclude='/tests' \
+            --exclude='/phpunit.xml' \
+            --exclude='/docs' \
             ./ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
 
       - name: Run migrations and rebuild caches
