@@ -1,37 +1,111 @@
-# This is a basic workflow to help you get started with Actions
+name: Deploy to production
 
-name: Deploy website on push
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
   push:
-    branches: [ "main" ]
-  #pull_request:
-   # branches: [ "main" ]
+    branches: ["main"]
+  # Allows running the deployment manually from the Actions tab.
+  workflow_dispatch:
 
-  # Allows you to run this workflow manually from the Actions tab
-  #workflow_dispatch:
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+
 jobs:
-  # This workflow contains a single job called "build"
-  web-deploy:
-    # The type of runner that the job will run on
-    name: Deploy
+  deploy:
+    name: Build & Deploy
     runs-on: ubuntu-latest
 
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      - name: Get latest code
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-        uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      # Runs a set of commands using the runners shell
-      - name: Sync files
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
-        with: 
-         server: ${{secrets.FTP_SERVER}}
-         username: ${{secrets.FTP_USERNAME}}
-         password: ${{secrets.FTP_PASSWORD}}
-         server-dir: /
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: >-
+            bcmath, ctype, curl, dom, fileinfo, gd, mbstring, openssl,
+            pdo_mysql, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install Composer dependencies
+        run: >-
+          composer install --no-dev --prefer-dist --no-interaction
+          --no-progress --optimize-autoloader --no-scripts
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy files over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -p ${SSH_PORT}" \
+            --exclude='.env' \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='storage' \
+            --exclude='bootstrap/cache' \
+            --exclude='public/uploads' \
+            --exclude='public/attendance-file' \
+            --exclude='public/.well-known' \
+            --exclude='.well-known' \
+            --exclude='.ftp-deploy-sync-state.json' \
+            --exclude='.ftpquota' \
+            --exclude='.DS_Store' \
+            --exclude='/index.php' \
+            --exclude='/*.zip' \
+            --exclude='tests' \
+            --exclude='phpunit.xml' \
+            --exclude='docs' \
+            ./ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
+
+      - name: Run migrations and rebuild caches
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -p "${SSH_PORT}" "${SSH_USER}@${SSH_HOST}" \
+            "bash -lc 'set -e; cd \"${DEPLOY_PATH}\"; php artisan optimize:clear; php artisan package:discover --ansi; php artisan migrate --force; php artisan config:cache; php artisan view:cache'"
+
+      - name: Verify deployment
+        run: |
+          curl -fsS --max-time 30 https://xghrm.org/up
