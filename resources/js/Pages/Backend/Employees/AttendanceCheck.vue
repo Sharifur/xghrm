@@ -6,7 +6,7 @@
                 <div class="header-wrap d-flex justify-content-between">
                     <h2 class="dashboards-title">{{employeeDetails.name}} Attendance Check</h2>
                     <div class="btn-wrp">
-                        <Link class="btn btn-info m-1" :href="route('admin.employee.all')">All Employees</Link>
+                        <Link v-if="!isProjectManager" class="btn btn-info m-1" :href="route('admin.employee.all')">All Employees</Link>
                         <Link class="btn btn-secondary m-1" :href="route('admin.employee.edit',employeeDetails.id)">Edit Employee Details</Link>
                         <Link class="btn btn-primary m-1" :href="route('admin.employee.view',employeeDetails.id)">View Employee Details</Link>
                     </div>
@@ -90,6 +90,7 @@ import Datepicker from 'vue3-datepicker'
 import ValidationErrors from "@/Components/ValidationErrors.vue";
 import Swal from "sweetalert2";
 import { ref } from '@vue/runtime-core';
+import { computed } from 'vue';
 import axios from 'axios';
 import VueDatePicker from "@vuepic/vue-datepicker";
 
@@ -107,6 +108,9 @@ export default {
         Head,
     },
     setup(){
+        const isProjectManager = computed(() => {
+            return usePage().props.value.auth?.user?.role === 'project-manager';
+        });
         const holidayCount = ref(0);
         const leaveCount = ref(0);
         const OfficeDays = ref(0);
@@ -198,6 +202,7 @@ export default {
             sickLeaveCount,
             paidLeaveCount,
             workFormHome,
+            isProjectManager,
         }
     }
 }

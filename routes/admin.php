@@ -31,7 +31,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     ==================================*/
     Route::group(['prefix' => 'employee'],function (){
         /* employee */
-        Route::get('/all',[\App\Http\Controllers\Admin\EmployeeController::class,'index'])->name('admin.employee.all');
+        Route::get('/all',[\App\Http\Controllers\Admin\EmployeeController::class,'index'])->middleware('admin.role:admin')->name('admin.employee.all');
         Route::get('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'new'])->name('admin.employee.new');
         Route::get('/edit/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'edit'])->name('admin.employee.edit');
         Route::get('/view/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'view'])->name('admin.employee.view');

@@ -14,7 +14,7 @@ Existing admin accounts were assigned `admin` by the migration.
 Allowed:
 
 - Dashboard
-- Employees: list, view, add new, edit basic details, convert to a user account
+- Employees: add new, view, edit basic details, convert to a user account (the employee list is admin-only)
 - Attendance reports, attendance logs, attendance requests, attendance check
 - Leaves: add leave/sick leave/paid leave/work-from-home, request leave on behalf of an employee (pending), and approve requests
 

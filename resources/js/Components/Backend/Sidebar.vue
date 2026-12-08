@@ -15,7 +15,7 @@
                 Admins &amp; Roles
             </Link>
         </li>
-        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/employee/') && !(isProjectManager && ($page.url.startsWith('/admin-home/employee/attendance') || $page.url.startsWith('/admin-home/employee/attendancelogs')))}">
+        <li class="list has-submenu " v-if="!isProjectManager" :class="{'active' : $page.url.startsWith('/admin-home/employee/')}">
             <span> Employees </span>
             <ul class="sub-menu">
                 <li>
@@ -74,6 +74,12 @@
                     </Link>
                 </li>
             </ul>
+        </li>
+
+        <li class="list" v-if="isProjectManager" :class="{'active' : $page.url === '/admin-home/employee/new'}">
+            <Link :href="route('admin.employee.new')">
+                Add New Employee
+            </Link>
         </li>
 
         <li class="list has-submenu " v-if="isProjectManager"

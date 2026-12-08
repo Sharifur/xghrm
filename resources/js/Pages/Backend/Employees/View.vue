@@ -9,7 +9,7 @@
                         <h4 v-else><span class="alert" :class="employeeDetails.status === 1 ? 'alert-success' : 'alert-danger'">{{employeeStatus(employeeDetails.status)}}</span></h4>
                     </div>
                     <div class="btn-wrp">
-                        <Link :href="route('admin.employee.all')" class="btn btn-secondary mr-3">All Employee</Link>
+                        <Link v-if="!isProjectManager" :href="route('admin.employee.all')" class="btn btn-secondary mr-3">All Employee</Link>
                         <Link :href="route('admin.employee.edit',employeeDetails.id)" class="btn btn-warning">Edit Details</Link>
                     </div>
                 </div>

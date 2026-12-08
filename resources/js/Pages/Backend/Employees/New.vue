@@ -5,7 +5,7 @@
                 <div class="header-wrap d-flex justify-content-between">
                     <h2 class="dashboards-title"> Add New Employee</h2>
                     <div class="btn-wrp">
-                        <Link class="btn btn-info m-1" :href="route('admin.employee.all')">All Employee</Link>
+                        <Link v-if="!isProjectManager" class="btn btn-info m-1" :href="route('admin.employee.all')">All Employee</Link>
                     </div>
                 </div>
 

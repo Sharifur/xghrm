@@ -55,8 +55,8 @@ class ProjectManagerRoleTest extends TestCase
     {
         $pm = $this->admin(Admin::ROLE_PROJECT_MANAGER);
 
-        $this->actingAs($pm, 'admin')->get('/admin-home/employee/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/new')->assertOk();
+        $this->actingAs($pm, 'admin')->get('/admin-home/employee/all')->assertForbidden();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendance/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/request')->assertOk();
@@ -103,6 +103,7 @@ class ProjectManagerRoleTest extends TestCase
         $admin = $this->admin(Admin::ROLE_ADMIN);
 
         $this->actingAs($admin, 'admin')->get('/admin-home/finance/dashboard')->assertOk();
+        $this->actingAs($admin, 'admin')->get('/admin-home/employee/all')->assertOk();
         $this->actingAs($admin, 'admin')->get('/admin-home/employee/salary-slip/all')->assertOk();
         $this->actingAs($admin, 'admin')->get('/admin-home/users/all')->assertOk();
     }
