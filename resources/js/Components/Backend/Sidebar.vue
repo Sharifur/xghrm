@@ -5,7 +5,7 @@
                 Dashboard
             </Link>
         </li>
-        <li class="list" :class="{'active' : $page.url === '/admin-home/users/all'}">
+        <li class="list" :class="{'active' : $page.url === '/admin-home/users/all'}" v-if="!isProjectManager">
             <Link :href="route('admin.users.all')" >
                 All Users
             </Link>
@@ -18,7 +18,7 @@
                          All
                     </Link>
                 </li>
-                <li>
+                <li v-if="!isProjectManager">
                     <Link :href="route('admin.employee.category')" :class="{'active' : $page.url.startsWith('/admin-home/employee/category')}">
                         Category
                     </Link>
@@ -33,17 +33,17 @@
                         Leaves
                     </Link>
                 </li>
-                <li>
+                <li v-if="!isProjectManager">
                     <Link :href="route('admin.employee.salary.slip')" :class="{'active' : $page.url === '/admin-home/employee/salary-slip/all'}">
                         Salary Slip
                     </Link>
                 </li>
-                <li>
+                <li v-if="!isProjectManager">
                     <Link :href="route('admin.employee.salary.monthly.report')" :class="{'active' : $page.url.startsWith('/admin-home/employee/salary-slip/monthly-report')}">
                         Monthly Salary Report
                     </Link>
                 </li>
-                <li>
+                <li v-if="!isProjectManager">
                     <Link :href="route('admin.employee.advance.salary.all')" :class="{'active' : $page.url === ('/admin-home/employee/advance-salary/all')}">
                         Advance Salary
                     </Link>
@@ -71,7 +71,7 @@
             </ul>
         </li>
 
-        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/finance/')}">
+        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/finance/')}" v-if="!isProjectManager">
             <span> Finance </span>
             <ul class="sub-menu">
                 <li>
@@ -122,7 +122,7 @@
             </ul>
         </li>
 
-        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/notice/')}">
+        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/notice/')}" v-if="!isProjectManager">
             <span> Notices </span>
             <ul class="sub-menu">
                 <li>
@@ -132,7 +132,7 @@
                 </li>
             </ul>
         </li>
-        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/general/')}">
+        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/general/')}" v-if="!isProjectManager">
             <span> Settings </span>
             <ul class="sub-menu">
                 <li>
@@ -157,7 +157,7 @@
                 </li>
             </ul>
         </li>
-        <li class="list" :class="{'active' : $page.url.startsWith('/admin-home/ai-applications')}">
+        <li class="list" :class="{'active' : $page.url.startsWith('/admin-home/ai-applications')}" v-if="!isProjectManager">
             <Link href="/admin-home/ai-applications/all">
                 API Applications
             </Link>
@@ -172,7 +172,7 @@
 
 <script>
 import {Link} from '@inertiajs/inertia-vue3';
-import {onMounted, watch} from "vue";
+import {computed, onMounted, watch} from "vue";
 import { usePage } from '@inertiajs/inertia-vue3';
 
 export default {
@@ -182,6 +182,14 @@ export default {
     },
     setup(){
         const page = usePage();
+
+        const isProjectManager = computed(() => {
+            try {
+                return page?.props?.value?.auth?.user?.role === 'project-manager';
+            } catch (e) {
+                return false;
+            }
+        });
         
         // Safe page URL getter
         const getPageUrl = () => {
@@ -342,6 +350,9 @@ export default {
             }
         }, { immediate: true });
 
+        return {
+            isProjectManager
+        }
     }
 }
 </script>

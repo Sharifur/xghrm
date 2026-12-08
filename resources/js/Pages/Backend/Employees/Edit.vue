@@ -22,7 +22,7 @@
                                     <BsSelect title="Category*" :options="catList()" v-model="emplyeeFormdata.catId"/>
                                     <BsSelect title="Status*" :options="statusOption" v-model="emplyeeFormdata.status"/>
                                     <BsInput type="number" title="Mobile Number*" v-model="emplyeeFormdata.mobile"/>
-                                    <BsInput type="number" title="Salary*" v-model="emplyeeFormdata.salary"/>
+                                    <BsInput v-if="!isProjectManager" type="number" title="Salary*" v-model="emplyeeFormdata.salary"/>
                                     <div class="single-dashboard-input">
                                         <div class="single-info-input margin-top-30">
                                             <label class="info-title"> Date Of Birth* </label>
@@ -44,7 +44,7 @@
                                     <BsTextarea title="Address" v-model="emplyeeFormdata.address"/>
                                     <BsInput type="text" title="Attendance ID" v-model="emplyeeFormdata.att_id"/>
                                     <BsInput type="number" title="Emergency Number*" v-model="emplyeeFormdata.emergencyNumber"/>
-                                    <BsTextarea title="Payment Information" v-model="emplyeeFormdata.paymentInfo"/>
+                                    <BsTextarea v-if="!isProjectManager" title="Payment Information" v-model="emplyeeFormdata.paymentInfo"/>
                                     <BsTextarea title="Personal Information (NID/Passport Info)" v-model="emplyeeFormdata.personalInfo"/>
                                     <MediaUploader v-model="emplyeeFormdata.imageId"/>
                                     <div class="btn-wrapper margin-top-35">
@@ -62,6 +62,7 @@
 
 <script>
 import {Head,Link,useForm,usePage} from '@inertiajs/inertia-vue3';
+import {computed} from "vue";
 import AdminMaster from "@/Layouts/AdminMaster.vue";
 import BsInput from "@/Components/BsForm/Input.vue";
 import BsSelect from "@/Components/BsForm/Select.vue";
@@ -87,6 +88,9 @@ export default {
         Head
     },
     setup(props,context){
+        const isProjectManager = computed(() => {
+            return usePage().props.value.auth?.user?.role === 'project-manager';
+        });
         const employeeDetails = usePage().props.value.employeeDetails;
         const emplyeeFormdata = useForm({
                 paymentInfo: employeeDetails.paymentInfo,
@@ -130,7 +134,8 @@ export default {
             emplyeeFormdata,
             catList,
             editEmployee,
-            statusOption
+            statusOption,
+            isProjectManager
         }
     }
 }

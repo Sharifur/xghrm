@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::table('employees', function (Blueprint $table) {
             if (!Schema::hasColumn("employees","zktecho_user_id")){
-                $table->unsignedBigInteger("zktecho_user_id")->default(null);
+                $table->unsignedBigInteger("zktecho_user_id")->nullable()->default(null);
             }
         });
     }

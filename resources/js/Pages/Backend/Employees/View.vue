@@ -5,7 +5,8 @@
                 <div class="header-wrap d-flex justify-content-between">
                     <div class="top-part margin-bottom-40">
                         <h2 class="dashboards-title margin-bottom-10">{{ employeeDetails.name }} Details - <small>{{employeeDetails.category?.title}}</small> </h2>
-                        <h4>Salary : {{employeeDetails.salary}}BDT  - <span class="alert" :class="employeeDetails.status === 1 ? 'alert-success' : 'alert-danger'">{{employeeStatus(employeeDetails.status)}}</span></h4>
+                        <h4 v-if="!isProjectManager">Salary : {{employeeDetails.salary}}BDT  - <span class="alert" :class="employeeDetails.status === 1 ? 'alert-success' : 'alert-danger'">{{employeeStatus(employeeDetails.status)}}</span></h4>
+                        <h4 v-else><span class="alert" :class="employeeDetails.status === 1 ? 'alert-success' : 'alert-danger'">{{employeeStatus(employeeDetails.status)}}</span></h4>
                     </div>
                     <div class="btn-wrp">
                         <Link :href="route('admin.employee.all')" class="btn btn-secondary mr-3">All Employee</Link>
@@ -51,7 +52,7 @@
                             <td>Personal Information (NID/Passport)</td>
                             <td>{{employeeDetails.personalInfo}}</td>
                         </tr>
-                        <tr>
+                        <tr v-if="!isProjectManager">
                             <td>Payment Info</td>
                             <td>{{employeeDetails.paymentInfo}}</td>
                         </tr>
@@ -80,6 +81,11 @@ export default {
     data(){
         return {
             employeeDetails : usePage().props.value.employeeDetails
+        }
+    },
+    computed:{
+        isProjectManager(){
+            return usePage().props.value.auth?.user?.role === 'project-manager';
         }
     },
     methods:{

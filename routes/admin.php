@@ -10,7 +10,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     /*=================================
         GENERAL SETTINGS ROUTES
     ==================================*/
-    Route::group(['prefix' => 'general'],function (){
+    Route::group(['prefix' => 'general','middleware' => 'admin.role:admin'],function (){
         Route::get('/settings',[\App\Http\Controllers\Admin\GeneralSettingsController::class,'settings'])->name('admin.general.settings');
         Route::post('/database-upgrade',[\App\Http\Controllers\Admin\GeneralSettingsController::class,'databaseUpdate'])->name('admin.database.upgrade');
         Route::post('/smtp-test',[\App\Http\Controllers\Admin\GeneralSettingsController::class,'smtpTest'])->name('admin.smtp.test');
@@ -20,7 +20,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     /*=================================
        NOTICE ROUTES
    ==================================*/
-    Route::group(['prefix' => 'notice'],function (){
+    Route::group(['prefix' => 'notice','middleware' => 'admin.role:admin'],function (){
         Route::get('/all',[\App\Http\Controllers\Admin\NoticeController::class,'index'])->name('admin.notice');
         Route::post('/new',[\App\Http\Controllers\Admin\NoticeController::class,'store'])->name('admin.notice.create');
     });
@@ -38,23 +38,25 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
         Route::post('/convert-user',[\App\Http\Controllers\Admin\EmployeeController::class,'convertUser'])->name('admin.employee.convert.user');
         Route::post('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'store']);
         Route::post('/update',[\App\Http\Controllers\Admin\EmployeeController::class,'update'])->name('admin.employee.update');
-        Route::post('/delete',[\App\Http\Controllers\Admin\EmployeeController::class,'delete'])->name('admin.employee.delete');
+        Route::post('/delete',[\App\Http\Controllers\Admin\EmployeeController::class,'delete'])->middleware('admin.role:admin')->name('admin.employee.delete');
         Route::get('/attendance-check/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'attenadance_check'])->name('admin.employee.attendance.check');
         Route::post('/attendance-check-post',[\App\Http\Controllers\Admin\EmployeeController::class,'attenadance_check_post'])->name('admin.employee.attendance.post');
         Route::get('/attendancelogs/check',[\App\Http\Controllers\Admin\EmployeeController::class,'attenadance_check_global'])->name('admin.employee.attendance.check.global');
         Route::post('/attendancelogs/check',[\App\Http\Controllers\Admin\EmployeeController::class,'attenadance_check_global']);
         Route::post('/details/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'details'])->name('admin.employee.details');
 
-        Route::get('/advance-salary/all',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'index'])->name('admin.employee.advance.salary.all');
-        Route::get('/advance-salary/new',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'create'])->name('admin.employee.advance.salary.new');
-        Route::post('/advance-salary/store',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'store'])->name('admin.employee.advance.salary.store');
-        Route::get('/advance-salary/edit/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'edit'])->name('admin.employee.advance.salary.edit');
-        Route::get('/advance-salary/view/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'view'])->name('admin.employee.advance.salary.view');
-        Route::post('/advance-salary/update',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'update'])->name('admin.employee.advance.salary.update');
-        Route::post('/advance-salary/delete/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'delete'])->name('admin.employee.advance.salary.delete');
+        Route::group(['middleware' => 'admin.role:admin'], function () {
+            Route::get('/advance-salary/all',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'index'])->name('admin.employee.advance.salary.all');
+            Route::get('/advance-salary/new',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'create'])->name('admin.employee.advance.salary.new');
+            Route::post('/advance-salary/store',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'store'])->name('admin.employee.advance.salary.store');
+            Route::get('/advance-salary/edit/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'edit'])->name('admin.employee.advance.salary.edit');
+            Route::get('/advance-salary/view/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'view'])->name('admin.employee.advance.salary.view');
+            Route::post('/advance-salary/update',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'update'])->name('admin.employee.advance.salary.update');
+            Route::post('/advance-salary/delete/{id}',[\App\Http\Controllers\Admin\AdvanceSalaryController::class,'delete'])->name('admin.employee.advance.salary.delete');
+        });
 
         /* category */
-        Route::group(['prefix' => 'category'],function (){
+        Route::group(['prefix' => 'category','middleware' => 'admin.role:admin'],function (){
             Route::get('all',[\App\Http\Controllers\Admin\EmployeeCategoryController::class,'index'])->name('admin.employee.category');
             Route::post('new',[\App\Http\Controllers\Admin\EmployeeCategoryController::class,'store'])->name('admin.employee.category.new');
             Route::post('update',[\App\Http\Controllers\Admin\EmployeeCategoryController::class,'update'])->name('admin.employee.category.update');
@@ -93,7 +95,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
         });
 
         /* salary slip */
-        Route::group(['prefix' => 'salary-slip'],function (){
+        Route::group(['prefix' => 'salary-slip','middleware' => 'admin.role:admin'],function (){
             Route::get('all',[\App\Http\Controllers\Admin\EmployeeSalarySlipController::class,'index'])->name('admin.employee.salary.slip');
             Route::get('monthly-report',[\App\Http\Controllers\Admin\EmployeeSalarySlipController::class,'monthlySalaryReport'])->name('admin.employee.salary.monthly.report');
             Route::get('create',[\App\Http\Controllers\Admin\EmployeeSalarySlipController::class,'create'])->name('admin.employee.salary.slip.create');
@@ -111,7 +113,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     /*=================================
         FINANCE ROUTES
     ==================================*/
-    Route::group(['prefix' => 'finance'],function (){
+    Route::group(['prefix' => 'finance','middleware' => 'admin.role:admin'],function (){
         Route::get('/dashboard',[\App\Http\Controllers\Admin\FinanceController::class,'dashboard'])->name('admin.finance.dashboard');
         Route::get('/dashboard/load/{month}',[\App\Http\Controllers\Admin\FinanceController::class,'loadDashboardData'])->name('admin.finance.dashboard.load');
         Route::get('/balance-sheet',[\App\Http\Controllers\Admin\FinanceController::class,'balanceSheet'])->name('admin.finance.balance.sheet');
@@ -188,7 +190,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
   /*=================================
        USERS ROUTES
    ==================================*/
-    Route::group(['prefix' => 'users'],function (){
+    Route::group(['prefix' => 'users','middleware' => 'admin.role:admin'],function (){
         Route::get('/all',[\App\Http\Controllers\Admin\UserManageController::class,'index'])->name('admin.users.all');
         Route::get('/new',[\App\Http\Controllers\Admin\UserManageController::class,'new'])->name('admin.users.new');
         Route::post('/new',[\App\Http\Controllers\Admin\UserManageController::class,'store']);
@@ -206,7 +208,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     /*=================================
         AI APPLICATIONS ROUTES
     ==================================*/
-    Route::group(['prefix' => 'ai-applications'], function () {
+    Route::group(['prefix' => 'ai-applications','middleware' => 'admin.role:admin'], function () {
         Route::get('/all', [\App\Http\Controllers\Admin\ApiApplicationController::class, 'index'])->name('admin.ai.applications');
         Route::post('/store', [\App\Http\Controllers\Admin\ApiApplicationController::class, 'store'])->name('admin.ai.applications.store');
         Route::post('/{id}/toggle', [\App\Http\Controllers\Admin\ApiApplicationController::class, 'toggleActive'])->name('admin.ai.applications.toggle');
