@@ -10,6 +10,11 @@
                 All Users
             </Link>
         </li>
+        <li class="list" :class="{'active' : $page.url.startsWith('/admin-home/admins')}" v-if="!isProjectManager">
+            <Link :href="route('admin.admins.all')" >
+                Admins &amp; Roles
+            </Link>
+        </li>
         <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/employee/')}">
             <span> Employees </span>
             <ul class="sub-menu">

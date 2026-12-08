@@ -36,6 +36,19 @@ Project managers never receive or submit employee `salary` / `paymentInfo`:
 
 ## Managing roles
 
+### From the dashboard
+
+Full admins can open **Admins & Roles** in the sidebar (`/admin-home/admins/all`) and:
+
+- create a new admin or project manager account
+- change another admin's role
+- reset a password
+- delete an admin
+
+Safeguards: you cannot change/delete your own account, and at least one full admin must remain.
+
+### From the command line
+
 Create an admin account:
 
 ```bash

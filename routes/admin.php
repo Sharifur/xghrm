@@ -206,6 +206,17 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     });
 
     /*=================================
+        ADMIN ACCOUNTS ROUTES
+    ==================================*/
+    Route::group(['prefix' => 'admins','middleware' => 'admin.role:admin'], function () {
+        Route::get('/all',[\App\Http\Controllers\Admin\AdminManageController::class,'index'])->name('admin.admins.all');
+        Route::post('/new',[\App\Http\Controllers\Admin\AdminManageController::class,'store'])->name('admin.admins.store');
+        Route::post('/role',[\App\Http\Controllers\Admin\AdminManageController::class,'updateRole'])->name('admin.admins.role');
+        Route::post('/password',[\App\Http\Controllers\Admin\AdminManageController::class,'updatePassword'])->name('admin.admins.password');
+        Route::post('/delete',[\App\Http\Controllers\Admin\AdminManageController::class,'destroy'])->name('admin.admins.delete');
+    });
+
+    /*=================================
         AI APPLICATIONS ROUTES
     ==================================*/
     Route::group(['prefix' => 'ai-applications','middleware' => 'admin.role:admin'], function () {
