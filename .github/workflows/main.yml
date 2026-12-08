@@ -104,7 +104,7 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
           ssh -p "${SSH_PORT}" "${SSH_USER}@${SSH_HOST}" \
-            "bash -lc 'set -e; cd \"${DEPLOY_PATH}\"; php artisan optimize:clear; php artisan package:discover --ansi; php artisan migrate --force; php artisan config:cache; php artisan view:cache'"
+            "bash -lc 'set -e; cd \"${DEPLOY_PATH}\"; rm -f bootstrap/cache/*.php; php artisan optimize:clear; php artisan package:discover --ansi; php artisan migrate --force; php artisan config:cache; php artisan view:cache'"
 
       - name: Verify deployment
         run: |
