@@ -15,8 +15,8 @@ Allowed:
 
 - Dashboard
 - Employees: list, view, add new, edit basic details, convert to a user account
-- Attendance reports, attendance logs, attendance requests
-- Leaves: add leave/sick leave/paid leave/work-from-home and approve requests
+- Attendance reports, attendance logs, attendance requests, attendance check
+- Leaves: add leave/sick leave/paid leave/work-from-home, request leave on behalf of an employee (pending), and approve requests
 
 Blocked (admin only):
 

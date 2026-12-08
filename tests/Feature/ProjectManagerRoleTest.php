@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Admin;
 use App\Models\Employee;
 use App\Models\EmployeeCategory;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -59,7 +60,28 @@ class ProjectManagerRoleTest extends TestCase
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendance/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/request')->assertOk();
+        $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/check')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/leaves/all')->assertOk();
+    }
+
+    public function test_project_manager_can_request_leave_on_behalf_of_employee(): void
+    {
+        $pm = $this->admin(Admin::ROLE_PROJECT_MANAGER);
+        $employee = $this->employee();
+        $date = Carbon::parse('next monday');
+
+        $this->actingAs($pm, 'admin')->post('/admin-home/leaves/request', [
+            'employee_id' => $employee->id,
+            'type' => 'leave',
+            'date_time' => $date->toDateString(),
+            'end_date' => null,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('attendance_logs', [
+            'employee_id' => $employee->id,
+            'type' => 'leave',
+            'status' => 0,
+        ]);
     }
 
     public function test_project_manager_is_blocked_from_sensitive_sections(): void

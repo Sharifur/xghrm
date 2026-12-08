@@ -6,9 +6,11 @@
                 <div class="header-wrap d-flex justify-content-between">
                     <h2 class="dashboards-title margin-bottom-40">All Leaves</h2>
                     <div class="btn-wrapper">
-                         <BsModalButton target="addnewcategory" button-class="btn btn-info m-1" >Add New Leave</BsModalButton>
+                        <BsModalButton target="requestLeaveModal" button-class="btn btn-success m-1">Request Leave (Pending)</BsModalButton>
+                        <BsModalButton target="addnewcategory" button-class="btn btn-info m-1">Add Approved Leave</BsModalButton>
                     </div>
                 </div>
+                <FlashMsg class="mb-4"/>
                 <div class="table-wrap table-responsive">
                     <table class="table table-light">
                         <thead>
@@ -57,6 +59,26 @@
     </form>
 </BsModal>
 
+<BsModal modal-title="Request Leave on Behalf of Employee" modal-id="requestLeaveModal" modal-size="modal-md">
+    <BreezeValidationErrors class="mb-4" />
+    <p class="text-muted">
+        This creates a pending leave request for the selected employee. You can approve it from the list below.
+    </p>
+    <form @submit.prevent>
+        <BsSelect title="Employee*" :options="employeesList()" v-model="requestForm.employee_id"/>
+        <BsSelect title="Type*" :options="attendanceTypes" v-model="requestForm.type"/>
+        <div class="single-info-input margin-top-30">
+            <label class="info-title">Start Date*</label>
+            <VueDatePicker v-model="requestForm.date_time"/>
+        </div>
+        <div class="single-info-input margin-top-30">
+            <label class="info-title">End Date (optional)</label>
+            <VueDatePicker v-model="requestForm.end_date"/>
+        </div>
+        <BsButton button-text="Send Request" button-type="submit" @click="requestLeaveFormSubmit" :disabled="requestForm.processing"/>
+    </form>
+</BsModal>
+
 </template>
 
 <script>
@@ -70,6 +92,7 @@ import BsInput from "@/Components/BsForm/Input.vue";
 import BsSelect from "@/Components/BsForm/Select.vue";
 import BsButton from "@/Components/BsForm/Button.vue";
 import BreezeValidationErrors from '@/Components/ValidationErrors.vue'
+import FlashMsg from "@/Components/FlashMsg.vue";
 import Datepicker from "vue3-datepicker";
 import VueDatePicker from "@vuepic/vue-datepicker";
 
@@ -86,6 +109,7 @@ export default {
         BsSelect,
         BsButton,
         BreezeValidationErrors,
+        FlashMsg,
         Datepicker,
         Head,
         VueDatePicker
@@ -104,6 +128,33 @@ export default {
             type: null,
             date_time: null
         });
+
+        const requestForm = useForm({
+            employee_id: null,
+            type: null,
+            date_time: null,
+            end_date: null
+        });
+
+        function hideModal(id) {
+            const element = document.getElementById(id);
+            if (element && window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance(element).hide();
+            }
+        }
+
+        function toDateString(value) {
+            if (!value) {
+                return null;
+            }
+            if (typeof value === 'string') {
+                return value.substring(0, 10);
+            }
+            const date = new Date(value);
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${date.getFullYear()}-${month}-${day}`;
+        }
 
         function attendancesData(){
             return usePage().props.value.attendance_logs.data;
@@ -134,10 +185,29 @@ export default {
 
         }
         function addAttendanceLogFormSubmit(){
+            newLogData.transform((data) => ({
+                ...data,
+                date_time: toDateString(data.date_time),
+            }));
             newLogData.post(route('admin.employee.attendance.log.add'),{
                 onSuccess: (response) => {
                     Swal.fire('Success','new attendance log added','success');
                     newLogData.reset( 'employee_id','type','date_time','name');
+                    hideModal('addnewcategory');
+                }
+            })
+        }
+        function requestLeaveFormSubmit(){
+            requestForm.transform((data) => ({
+                ...data,
+                date_time: toDateString(data.date_time),
+                end_date: data.end_date ? toDateString(data.end_date) : null,
+            }));
+            requestForm.post(route('admin.leaves.request'),{
+                preserveScroll: true,
+                onSuccess: () => {
+                    hideModal('requestLeaveModal');
+                    requestForm.reset('employee_id','type','date_time','end_date');
                 }
             })
         }
@@ -172,9 +242,11 @@ export default {
             attendancesLink,
             deleteItem,
             addAttendanceLogFormSubmit,
+            requestLeaveFormSubmit,
             approveItem,
             attendanceTypes,
             newLogData,
+            requestForm,
             employeesList
         }
     }

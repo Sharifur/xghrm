@@ -184,6 +184,7 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     ==================================*/
     Route::group(['prefix' => 'leaves'],function (){
         Route::get('/all',[\App\Http\Controllers\Admin\LeavesController::class,'index'])->name('admin.leaves.all');
+        Route::post('/request',[\App\Http\Controllers\Admin\LeavesController::class,'requestLeave'])->name('admin.leaves.request');
     });
 
 

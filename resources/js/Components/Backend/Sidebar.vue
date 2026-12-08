@@ -15,7 +15,7 @@
                 Admins &amp; Roles
             </Link>
         </li>
-        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/employee/')}">
+        <li class="list has-submenu " :class="{'active' : $page.url.startsWith('/admin-home/employee/') && !(isProjectManager && ($page.url.startsWith('/admin-home/employee/attendance') || $page.url.startsWith('/admin-home/employee/attendancelogs')))}">
             <span> Employees </span>
             <ul class="sub-menu">
                 <li>
@@ -33,7 +33,7 @@
                         Add New
                     </Link>
                 </li>
-                <li>
+                <li v-if="!isProjectManager">
                     <Link :href="route('admin.leaves.all')" :class="{'active' : $page.url.startsWith('/leaves')}">
                         Leaves
                     </Link>
@@ -51,6 +51,38 @@
                 <li v-if="!isProjectManager">
                     <Link :href="route('admin.employee.advance.salary.all')" :class="{'active' : $page.url === ('/admin-home/employee/advance-salary/all')}">
                         Advance Salary
+                    </Link>
+                </li>
+                <li v-if="!isProjectManager">
+                    <Link :href="route('admin.employee.attendance')" :class="{'active' : $page.url === ('/admin-home/employee/attendance/all')}">
+                        Attendance Reports
+                    </Link>
+                </li>
+                <li v-if="!isProjectManager">
+                    <Link :href="route('admin.employee.attendance.logs')" :class="{'active' : $page.url === '/admin-home/employee/attendancelogs/all'}">
+                        Attendance Logs
+                    </Link>
+                </li>
+                <li v-if="!isProjectManager">
+                    <Link :href="route('admin.employee.attendance.request')" :class="{'active' : $page.url === '/admin-home/employee/attendancelogs/request'}">
+                        Attendance Request
+                    </Link>
+                </li>
+                <li v-if="!isProjectManager">
+                    <Link :href="route('admin.employee.attendance.check.global')" :class="{'active' : $page.url === '/admin-home/employee/attendancelogs/check'}">
+                        Attendance Check
+                    </Link>
+                </li>
+            </ul>
+        </li>
+
+        <li class="list has-submenu " v-if="isProjectManager"
+            :class="{'active' : $page.url.startsWith('/admin-home/leaves') || $page.url.startsWith('/admin-home/employee/attendance') || $page.url.startsWith('/admin-home/employee/attendancelogs')}">
+            <span> Attendance </span>
+            <ul class="sub-menu">
+                <li>
+                    <Link :href="route('admin.leaves.all')" :class="{'active' : $page.url.startsWith('/admin-home/leaves')}">
+                        Leaves / Leave Requests
                     </Link>
                 </li>
                 <li>
@@ -264,11 +296,30 @@ export default {
             }
             
             // Auto-expand employee menu if on any employee page  
-            if (currentUrl.startsWith('/admin-home/employee/')) {
+            if (currentUrl.startsWith('/admin-home/employee/') && !isProjectManager.value) {
                 const employeeMenus = document.querySelectorAll('li.has-submenu');
                 employeeMenus.forEach(menu => {
                     const span = menu.querySelector('span');
                     if (span && span.textContent.trim() === 'Employees') {
+                        const submenu = menu.querySelector('.sub-menu');
+                        if (submenu) {
+                            menu.classList.add('active');
+                            submenu.classList.add('active');
+                        }
+                    }
+                });
+            }
+
+            // Auto-expand attendance menu for project managers
+            if (isProjectManager.value && (
+                currentUrl.startsWith('/admin-home/leaves') ||
+                currentUrl.startsWith('/admin-home/employee/attendance') ||
+                currentUrl.startsWith('/admin-home/employee/attendancelogs')
+            )) {
+                const attendanceMenus = document.querySelectorAll('li.has-submenu');
+                attendanceMenus.forEach(menu => {
+                    const span = menu.querySelector('span');
+                    if (span && span.textContent.trim() === 'Attendance') {
                         const submenu = menu.querySelector('.sub-menu');
                         if (submenu) {
                             menu.classList.add('active');
