@@ -14,7 +14,7 @@ Existing admin accounts were assigned `admin` by the migration.
 Allowed:
 
 - Dashboard
-- Employees: add new, view, edit basic details, convert to a user account (the employee list is admin-only)
+- Employees: view and edit basic details, convert to a user account (employee list and adding new employees are admin-only)
 - Attendance reports, attendance logs, attendance requests, attendance check
 - Leaves: add leave/sick leave/paid leave/work-from-home, request leave on behalf of an employee (pending), and approve requests
 
@@ -24,6 +24,7 @@ Blocked (admin only):
 - Salary slips and monthly salary report
 - Advance salary
 - Employee categories
+- Employee list and adding new employees
 - Employee delete
 - Users management
 - Notices, settings, API applications

@@ -32,11 +32,11 @@ Route::group(['prefix' => 'admin-home','middleware' => ['auth:admin']],function 
     Route::group(['prefix' => 'employee'],function (){
         /* employee */
         Route::get('/all',[\App\Http\Controllers\Admin\EmployeeController::class,'index'])->middleware('admin.role:admin')->name('admin.employee.all');
-        Route::get('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'new'])->name('admin.employee.new');
+        Route::get('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'new'])->middleware('admin.role:admin')->name('admin.employee.new');
         Route::get('/edit/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'edit'])->name('admin.employee.edit');
         Route::get('/view/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'view'])->name('admin.employee.view');
         Route::post('/convert-user',[\App\Http\Controllers\Admin\EmployeeController::class,'convertUser'])->name('admin.employee.convert.user');
-        Route::post('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'store']);
+        Route::post('/new',[\App\Http\Controllers\Admin\EmployeeController::class,'store'])->middleware('admin.role:admin');
         Route::post('/update',[\App\Http\Controllers\Admin\EmployeeController::class,'update'])->name('admin.employee.update');
         Route::post('/delete',[\App\Http\Controllers\Admin\EmployeeController::class,'delete'])->middleware('admin.role:admin')->name('admin.employee.delete');
         Route::get('/attendance-check/{id}',[\App\Http\Controllers\Admin\EmployeeController::class,'attenadance_check'])->name('admin.employee.attendance.check');

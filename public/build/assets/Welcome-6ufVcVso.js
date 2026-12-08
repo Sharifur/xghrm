@@ -1,1 +1,0 @@
-import{L as e,H as n,r as t,m as a,o as s}from"./app-DlGHs5_h.js";import{_ as c}from"./_plugin-vue_export-helper-DlAUqK2U.js";const r={components:{Head:n,Link:e},props:{canLogin:Boolean,canRegister:Boolean}};function p(m,_,i,l,d,f){const o=t("Head");return s(),a(o,{title:"Welcome"})}const H=c(r,[["render",p]]);export{H as default};

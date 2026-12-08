@@ -51,11 +51,12 @@ class ProjectManagerRoleTest extends TestCase
         ]);
     }
 
-    public function test_project_manager_can_access_attendance_and_employee_pages(): void
+    public function test_project_manager_can_access_attendance_pages_but_not_employee_management(): void
     {
         $pm = $this->admin(Admin::ROLE_PROJECT_MANAGER);
 
-        $this->actingAs($pm, 'admin')->get('/admin-home/employee/new')->assertOk();
+        $this->actingAs($pm, 'admin')->get('/admin-home/employee/new')->assertForbidden();
+        $this->actingAs($pm, 'admin')->post('/admin-home/employee/new', [])->assertForbidden();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/all')->assertForbidden();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendance/all')->assertOk();
         $this->actingAs($pm, 'admin')->get('/admin-home/employee/attendancelogs/all')->assertOk();
@@ -139,7 +140,7 @@ class ProjectManagerRoleTest extends TestCase
         $this->assertSame($originalPayment, $employee->paymentInfo);
     }
 
-    public function test_project_manager_create_employee_ignores_salary(): void
+    public function test_project_manager_cannot_create_employee(): void
     {
         $pm = $this->admin(Admin::ROLE_PROJECT_MANAGER);
         $source = $this->employee();
@@ -160,11 +161,8 @@ class ProjectManagerRoleTest extends TestCase
             'emergencyNumber' => '01800000000',
             'paymentInfo' => 'secret bank info',
             'personalInfo' => 'NID',
-        ])->assertRedirect();
+        ])->assertForbidden();
 
-        $created = Employee::where('name', $name)->firstOrFail();
-
-        $this->assertSame('0', (string) $created->salary);
-        $this->assertNull($created->paymentInfo);
+        $this->assertDatabaseMissing('employees', ['name' => $name]);
     }
 }

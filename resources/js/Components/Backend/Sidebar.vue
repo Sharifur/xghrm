@@ -76,12 +76,6 @@
             </ul>
         </li>
 
-        <li class="list" v-if="isProjectManager" :class="{'active' : $page.url === '/admin-home/employee/new'}">
-            <Link :href="route('admin.employee.new')">
-                Add New Employee
-            </Link>
-        </li>
-
         <li class="list has-submenu " v-if="isProjectManager"
             :class="{'active' : $page.url.startsWith('/admin-home/leaves') || $page.url.startsWith('/admin-home/employee/attendance') || $page.url.startsWith('/admin-home/employee/attendancelogs')}">
             <span> Attendance </span>
