@@ -107,6 +107,7 @@ class LeaveReportingTest extends TestCase
                 ->component('Backend/Employees/View')
                 ->has('leaveSummary.months', 12)
                 ->where('selectedYear', $currentYear)
+                ->where('tab', 'profile')
                 ->has('years')
                 ->where('leaveSummary.totals.leave', 2)
                 ->where('leaveSummary.totals.sick_leave', 1)
@@ -127,11 +128,12 @@ class LeaveReportingTest extends TestCase
         $this->log($employee, 'leave', Carbon::now()->startOfMonth()->addDays(2)->setTime(10, 0));
 
         $this->actingAs($admin, 'admin')
-            ->get('/admin-home/employee/view/' . $employee->id . '?year=' . $previousYear)
+            ->get('/admin-home/employee/view/' . $employee->id . '?year=' . $previousYear . '&tab=leave')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Backend/Employees/View')
                 ->where('selectedYear', $previousYear)
+                ->where('tab', 'leave')
                 ->where('leaveSummary.label', (string) $previousYear)
                 ->where('leaveSummary.totals.leave', 1)
                 ->where('leaveSummary.totals.total', 1)

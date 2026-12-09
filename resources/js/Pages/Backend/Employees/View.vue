@@ -85,7 +85,7 @@
                         <h4 class="mb-0">Leave Summary</h4>
                         <div class="d-flex align-items-center gap-2">
                             <label class="mb-0">Year</label>
-                            <select class="form-control" style="min-width: 140px;" v-model="selectedYear" @change="changeYear">
+                            <select class="form-control" style="min-width: 140px;" v-model="selectedYear" @change="changeYear($event)">
                                 <option v-for="year in years" :key="year.value" :value="year.value">
                                     {{ year.label }}
                                 </option>
@@ -182,7 +182,7 @@ export default {
     },
     data(){
         return {
-            activeTab: 'profile',
+            activeTab: usePage().props.value.tab || 'profile',
             selectedYear: usePage().props.value.selectedYear,
             employeeDetails : usePage().props.value.employeeDetails,
         }
@@ -202,15 +202,14 @@ export default {
          employeeStatus(status){
             return status === 1 ? 'Working' : 'Left Job';
         },
-        changeYear(){
+        changeYear(event){
+            const year = event?.target?.value ?? this.selectedYear;
+
             router.get(route('admin.employee.view', this.employeeDetails.id), {
-                year: this.selectedYear,
+                year,
+                tab: 'leave',
             }, {
                 preserveScroll: true,
-                preserveState: true,
-                onSuccess: () => {
-                    this.activeTab = 'leave';
-                },
             });
         }
     }

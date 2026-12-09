@@ -60,6 +60,7 @@ class EmployeeController extends Controller
             'leaveSummary' => $this->leaveSummaryForYear((int) $id, $selectedYear),
             'years' => $this->yearOptions((int) $id, $currentYear),
             'selectedYear' => $selectedYear,
+            'tab' => $request->input('tab') === 'leave' ? 'leave' : 'profile',
         ]);
     }
 
