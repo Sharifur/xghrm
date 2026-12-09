@@ -171,7 +171,8 @@
 </template>
 
 <script>
-import {Link,router,usePage} from "@inertiajs/inertia-vue3";
+import {Link,usePage} from "@inertiajs/inertia-vue3";
+import {Inertia} from "@inertiajs/inertia";
 import AdminMaster from "@/Layouts/AdminMaster.vue";
 
 export default {
@@ -205,7 +206,7 @@ export default {
         changeYear(event){
             const year = event?.target?.value ?? this.selectedYear;
 
-            router.get(route('admin.employee.view', this.employeeDetails.id), {
+            Inertia.get(route('admin.employee.view', this.employeeDetails.id), {
                 year,
                 tab: 'leave',
             }, {
