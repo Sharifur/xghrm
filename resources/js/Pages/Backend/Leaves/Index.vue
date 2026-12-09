@@ -11,6 +11,15 @@
                     </div>
                 </div>
                 <FlashMsg class="mb-4"/>
+                <form class="filter_form" @submit.prevent>
+                    <BsSelect title="Employee" :options="filterEmployeesList()" v-model="filterData.employee"/>
+                    <BsSelect title="Type" :options="attendanceTypes" v-model="filterData.type"/>
+                    <div class="d-flex align-items-end gap-2 mb-3">
+                        <BsButton button-text="Filter" button-type="submit" @click="filterFormSubmit"
+                                  :disabled="filterData.processing" classes="btn btn-primary m-1"/>
+                        <Link class="btn btn-secondary m-1" :href="route('admin.leaves.all')">Reset</Link>
+                    </div>
+                </form>
                 <div class="table-wrap table-responsive">
                     <table class="table table-light">
                         <thead>
@@ -24,7 +33,7 @@
                         <tbody>
                             <tr v-for="attendant in attendancesData()" v-bind:key="attendant.id">
                                 <td>{{attendant.id}}</td>
-                                <td>{{attendant.name}}</td>
+                                <td>{{ attendant.employee?.name || attendant.name }}</td>
                                 <td><span class="alert text-capitalize" :class="attendant.type === 'C/In' ? 'alert-success' : 'alert-danger'">{{attendant.type.replace('-',' ')}}</span></td>
                                 <td>{{readableDateFormat(attendant.date_time)}}</td>
                                 <td>
@@ -136,6 +145,11 @@ export default {
             end_date: null
         });
 
+        const filterData = useForm({
+            employee: usePage().props.value.employee ?? null,
+            type: usePage().props.value.type ?? null,
+        });
+
         function hideModal(id) {
             const element = document.getElementById(id);
             if (element && window.bootstrap) {
@@ -235,6 +249,14 @@ export default {
         function employeesList(){
             return usePage().props.value.employees
         }
+        function filterEmployeesList(){
+            return usePage().props.value.filterEmployees
+        }
+        function filterFormSubmit(){
+            filterData.get(route('admin.leaves.all'), {
+                preserveScroll: true,
+            });
+        }
 
 
         return {
@@ -247,7 +269,10 @@ export default {
             attendanceTypes,
             newLogData,
             requestForm,
-            employeesList
+            employeesList,
+            filterEmployeesList,
+            filterData,
+            filterFormSubmit
         }
     }
 }

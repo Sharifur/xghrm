@@ -13,14 +13,33 @@ use Inertia\Inertia;
 
 class LeavesController extends Controller
 {
-    public function index(){
-        $attendance_logs = AttendanceLog::with('employee')->whereIn('type',['leave','sick-leave','paid-leave','work-from-home'])->orderBy('id','desc')->paginate(10);
+    public function index(Request $request){
+        $attendance_logsQuery = AttendanceLog::with('employee')
+            ->whereIn('type',['leave','sick-leave','paid-leave','work-from-home']);
+
+        $attendance_logsQuery->when($request->filled('employee'), function ($query) use ($request) {
+            $query->where('employee_id', $request->employee);
+        });
+
+        $attendance_logsQuery->when($request->filled('type'), function ($query) use ($request) {
+            $query->where('type', $request->type);
+        });
+
+        $attendance_logs = $attendance_logsQuery->orderBy('id','desc')->paginate(10)->withQueryString();
+
         $employees = Employee::where('status',1)->get()->map(function ($item){
             return ['label' => $item->name,'value' => $item->id];
         });
+        $filterEmployees = Employee::orderBy('name')->get()->map(function ($item){
+            return ['label' => $item->name,'value' => $item->id];
+        });
+
         return Inertia::render('Backend/Leaves/Index',[
             'attendance_logs' => $attendance_logs,
             'employees' => $employees,
+            'filterEmployees' => $filterEmployees,
+            'employee' => $request->employee,
+            'type' => $request->type,
         ]);
     }
 

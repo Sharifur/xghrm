@@ -49,6 +49,7 @@ class EmployeeController extends Controller
         }
         return Inertia::render('Backend/Employees/View',[
             'employeeDetails' => $employeeDetails,
+            'leaveSummary' => $this->leaveSummaryForFiscalYear((int) $id),
         ]);
     }
 
@@ -536,6 +537,67 @@ class EmployeeController extends Controller
     private function requestedByProjectManager(): bool
     {
         return (bool) optional(auth('admin')->user())->isProjectManager();
+    }
+
+    private function leaveSummaryForFiscalYear(int $employeeId): array
+    {
+        // Bangladesh fiscal year runs from July 1 to June 30.
+        $now = Carbon::now();
+        $startYear = $now->month >= 7 ? $now->year : $now->year - 1;
+        $start = Carbon::create($startYear, 7, 1)->startOfDay();
+        $end = $start->copy()->addYear()->subDay()->endOfDay();
+
+        $logs = AttendanceLog::where('employee_id', $employeeId)
+            ->whereIn('type', ['leave', 'sick-leave', 'paid-leave', 'work-from-home'])
+            ->where('status', 1)
+            ->whereBetween('date_time', [$start, $end])
+            ->get();
+
+        $months = [];
+        $totals = [
+            'leave' => 0,
+            'sick_leave' => 0,
+            'paid_leave' => 0,
+            'work_from_home' => 0,
+            'total' => 0,
+        ];
+
+        $cursor = $start->copy();
+
+        for ($i = 0; $i < 12; $i++) {
+            $monthStart = $cursor->copy()->startOfMonth();
+            $monthEnd = $cursor->copy()->endOfMonth();
+
+            $monthLogs = $logs->filter(function ($log) use ($monthStart, $monthEnd) {
+                $date = Carbon::parse($log->date_time);
+                return $date->greaterThanOrEqualTo($monthStart) && $date->lessThanOrEqualTo($monthEnd);
+            });
+
+            $row = [
+                'label' => $cursor->format('F Y'),
+                'month' => $cursor->format('Y-m'),
+                'leave' => $monthLogs->where('type', 'leave')->count(),
+                'sick_leave' => $monthLogs->where('type', 'sick-leave')->count(),
+                'paid_leave' => $monthLogs->where('type', 'paid-leave')->count(),
+                'work_from_home' => $monthLogs->where('type', 'work-from-home')->count(),
+            ];
+            $row['total'] = $row['leave'] + $row['sick_leave'] + $row['paid_leave'];
+
+            foreach ($totals as $key => $value) {
+                $totals[$key] += $row[$key];
+            }
+
+            $months[] = $row;
+            $cursor->addMonthNoOverflow()->startOfMonth();
+        }
+
+        return [
+            'label' => sprintf('FY %d-%d', $startYear, $startYear + 1),
+            'start' => $start->toDateString(),
+            'end' => $end->toDateString(),
+            'months' => $months,
+            'totals' => $totals,
+        ];
     }
 
 
