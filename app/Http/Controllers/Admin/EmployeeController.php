@@ -42,14 +42,24 @@ class EmployeeController extends Controller
             'employeeDetails' => $employeeDetails,
         ]);
     }
-    public function view($id){
+    public function view($id, Request $request){
         $employeeDetails = Employee::with('category')->find($id);
         if ($this->requestedByProjectManager()) {
             $employeeDetails?->makeHidden(['salary', 'paymentInfo']);
         }
+
+        $currentFiscalYear = $this->fiscalYearStartYear();
+        $selectedFiscalYear = (int) $request->input('fy', $currentFiscalYear);
+
+        if ($selectedFiscalYear < 2000 || $selectedFiscalYear > $currentFiscalYear + 1) {
+            $selectedFiscalYear = $currentFiscalYear;
+        }
+
         return Inertia::render('Backend/Employees/View',[
             'employeeDetails' => $employeeDetails,
-            'leaveSummary' => $this->leaveSummaryForFiscalYear((int) $id),
+            'leaveSummary' => $this->leaveSummaryForFiscalYear((int) $id, $selectedFiscalYear),
+            'fiscalYears' => $this->fiscalYearOptions((int) $id, $currentFiscalYear),
+            'selectedFiscalYear' => $selectedFiscalYear,
         ]);
     }
 
@@ -539,11 +549,10 @@ class EmployeeController extends Controller
         return (bool) optional(auth('admin')->user())->isProjectManager();
     }
 
-    private function leaveSummaryForFiscalYear(int $employeeId): array
+    private function leaveSummaryForFiscalYear(int $employeeId, ?int $startYear = null): array
     {
         // Bangladesh fiscal year runs from July 1 to June 30.
-        $now = Carbon::now();
-        $startYear = $now->month >= 7 ? $now->year : $now->year - 1;
+        $startYear = $startYear ?? $this->fiscalYearStartYear();
         $start = Carbon::create($startYear, 7, 1)->startOfDay();
         $end = $start->copy()->addYear()->subDay()->endOfDay();
 
@@ -598,6 +607,43 @@ class EmployeeController extends Controller
             'months' => $months,
             'totals' => $totals,
         ];
+    }
+
+    private function fiscalYearStartYear(?Carbon $date = null): int
+    {
+        $date = $date ?: Carbon::now();
+
+        return $date->month >= 7 ? (int) $date->year : (int) $date->year - 1;
+    }
+
+    private function fiscalYearOptions(int $employeeId, int $currentFiscalYear): array
+    {
+        $range = AttendanceLog::where('employee_id', $employeeId)
+            ->whereIn('type', ['leave', 'sick-leave', 'paid-leave', 'work-from-home'])
+            ->selectRaw('MIN(date_time) as min_date, MAX(date_time) as max_date')
+            ->first();
+
+        $minFiscalYear = $currentFiscalYear - 4;
+        $maxFiscalYear = $currentFiscalYear;
+
+        if (!empty($range?->min_date)) {
+            $minFiscalYear = min($minFiscalYear, $this->fiscalYearStartYear(Carbon::parse($range->min_date)));
+        }
+
+        if (!empty($range?->max_date)) {
+            $maxFiscalYear = max($maxFiscalYear, $this->fiscalYearStartYear(Carbon::parse($range->max_date)));
+        }
+
+        $options = [];
+
+        for ($year = $maxFiscalYear; $year >= $minFiscalYear; $year--) {
+            $options[] = [
+                'value' => $year,
+                'label' => sprintf('FY %d-%d', $year, $year + 1),
+            ];
+        }
+
+        return $options;
     }
 
 

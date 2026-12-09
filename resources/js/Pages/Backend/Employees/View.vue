@@ -81,6 +81,18 @@
                 </div>
 
                 <div v-if="leaveSummary && activeTab === 'leave'">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap margin-bottom-30">
+                        <h4 class="mb-0">Leave Summary</h4>
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="mb-0">Fiscal Year</label>
+                            <select class="form-control" style="min-width: 180px;" v-model="selectedFiscalYear" @change="changeFiscalYear">
+                                <option v-for="year in fiscalYears" :key="year.value" :value="year.value">
+                                    {{ year.label }}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="row margin-bottom-30">
                         <div class="col-xl-3 col-md-6 mb-3">
                             <div class="card p-3">
@@ -159,7 +171,7 @@
 </template>
 
 <script>
-import {Link,usePage} from "@inertiajs/inertia-vue3";
+import {Link,router,usePage} from "@inertiajs/inertia-vue3";
 import AdminMaster from "@/Layouts/AdminMaster.vue";
 
 export default {
@@ -171,11 +183,17 @@ export default {
     data(){
         return {
             activeTab: 'profile',
+            selectedFiscalYear: usePage().props.value.selectedFiscalYear,
             employeeDetails : usePage().props.value.employeeDetails,
-            leaveSummary: usePage().props.value.leaveSummary,
         }
     },
     computed:{
+        leaveSummary(){
+            return usePage().props.value.leaveSummary;
+        },
+        fiscalYears(){
+            return usePage().props.value.fiscalYears || [];
+        },
         isProjectManager(){
             return usePage().props.value.auth?.user?.role === 'project-manager';
         }
@@ -183,6 +201,17 @@ export default {
     methods:{
          employeeStatus(status){
             return status === 1 ? 'Working' : 'Left Job';
+        },
+        changeFiscalYear(){
+            router.get(route('admin.employee.view', this.employeeDetails.id), {
+                fy: this.selectedFiscalYear,
+            }, {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    this.activeTab = 'leave';
+                },
+            });
         }
     }
 }
