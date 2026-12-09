@@ -48,18 +48,18 @@ class EmployeeController extends Controller
             $employeeDetails?->makeHidden(['salary', 'paymentInfo']);
         }
 
-        $currentFiscalYear = $this->fiscalYearStartYear();
-        $selectedFiscalYear = (int) $request->input('fy', $currentFiscalYear);
+        $currentYear = (int) Carbon::now()->year;
+        $selectedYear = (int) $request->input('year', $request->input('fy', $currentYear));
 
-        if ($selectedFiscalYear < 2000 || $selectedFiscalYear > $currentFiscalYear + 1) {
-            $selectedFiscalYear = $currentFiscalYear;
+        if ($selectedYear < 2000 || $selectedYear > $currentYear + 1) {
+            $selectedYear = $currentYear;
         }
 
         return Inertia::render('Backend/Employees/View',[
             'employeeDetails' => $employeeDetails,
-            'leaveSummary' => $this->leaveSummaryForFiscalYear((int) $id, $selectedFiscalYear),
-            'fiscalYears' => $this->fiscalYearOptions((int) $id, $currentFiscalYear),
-            'selectedFiscalYear' => $selectedFiscalYear,
+            'leaveSummary' => $this->leaveSummaryForYear((int) $id, $selectedYear),
+            'years' => $this->yearOptions((int) $id, $currentYear),
+            'selectedYear' => $selectedYear,
         ]);
     }
 
@@ -549,12 +549,11 @@ class EmployeeController extends Controller
         return (bool) optional(auth('admin')->user())->isProjectManager();
     }
 
-    private function leaveSummaryForFiscalYear(int $employeeId, ?int $startYear = null): array
+    private function leaveSummaryForYear(int $employeeId, ?int $year = null): array
     {
-        // Bangladesh fiscal year runs from July 1 to June 30.
-        $startYear = $startYear ?? $this->fiscalYearStartYear();
-        $start = Carbon::create($startYear, 7, 1)->startOfDay();
-        $end = $start->copy()->addYear()->subDay()->endOfDay();
+        $year = $year ?? (int) Carbon::now()->year;
+        $start = Carbon::create($year, 1, 1)->startOfDay();
+        $end = Carbon::create($year, 12, 31)->endOfDay();
 
         $logs = AttendanceLog::where('employee_id', $employeeId)
             ->whereIn('type', ['leave', 'sick-leave', 'paid-leave', 'work-from-home'])
@@ -601,7 +600,7 @@ class EmployeeController extends Controller
         }
 
         return [
-            'label' => sprintf('FY %d-%d', $startYear, $startYear + 1),
+            'label' => (string) $year,
             'start' => $start->toDateString(),
             'end' => $end->toDateString(),
             'months' => $months,
@@ -609,37 +608,30 @@ class EmployeeController extends Controller
         ];
     }
 
-    private function fiscalYearStartYear(?Carbon $date = null): int
-    {
-        $date = $date ?: Carbon::now();
-
-        return $date->month >= 7 ? (int) $date->year : (int) $date->year - 1;
-    }
-
-    private function fiscalYearOptions(int $employeeId, int $currentFiscalYear): array
+    private function yearOptions(int $employeeId, int $currentYear): array
     {
         $range = AttendanceLog::where('employee_id', $employeeId)
             ->whereIn('type', ['leave', 'sick-leave', 'paid-leave', 'work-from-home'])
             ->selectRaw('MIN(date_time) as min_date, MAX(date_time) as max_date')
             ->first();
 
-        $minFiscalYear = $currentFiscalYear - 4;
-        $maxFiscalYear = $currentFiscalYear;
+        $minYear = $currentYear - 4;
+        $maxYear = $currentYear;
 
         if (!empty($range?->min_date)) {
-            $minFiscalYear = min($minFiscalYear, $this->fiscalYearStartYear(Carbon::parse($range->min_date)));
+            $minYear = min($minYear, (int) Carbon::parse($range->min_date)->year);
         }
 
         if (!empty($range?->max_date)) {
-            $maxFiscalYear = max($maxFiscalYear, $this->fiscalYearStartYear(Carbon::parse($range->max_date)));
+            $maxYear = max($maxYear, (int) Carbon::parse($range->max_date)->year);
         }
 
         $options = [];
 
-        for ($year = $maxFiscalYear; $year >= $minFiscalYear; $year--) {
+        for ($year = $maxYear; $year >= $minYear; $year--) {
             $options[] = [
                 'value' => $year,
-                'label' => sprintf('FY %d-%d', $year, $year + 1),
+                'label' => (string) $year,
             ];
         }
 

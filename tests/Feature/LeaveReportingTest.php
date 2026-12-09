@@ -86,12 +86,12 @@ class LeaveReportingTest extends TestCase
             );
     }
 
-    public function test_employee_view_shows_fiscal_year_leave_summary(): void
+    public function test_employee_view_shows_yearly_leave_summary(): void
     {
         $admin = $this->admin();
         $employee = $this->employee();
         $date = Carbon::now()->startOfMonth()->addDays(2)->setTime(10, 0);
-        $currentFiscalYear = Carbon::now()->month >= 7 ? Carbon::now()->year : Carbon::now()->year - 1;
+        $currentYear = (int) Carbon::now()->year;
 
         $this->log($employee, 'leave', $date);
         $this->log($employee, 'leave', $date->copy()->addDay());
@@ -106,8 +106,8 @@ class LeaveReportingTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Backend/Employees/View')
                 ->has('leaveSummary.months', 12)
-                ->where('selectedFiscalYear', $currentFiscalYear)
-                ->has('fiscalYears')
+                ->where('selectedYear', $currentYear)
+                ->has('years')
                 ->where('leaveSummary.totals.leave', 2)
                 ->where('leaveSummary.totals.sick_leave', 1)
                 ->where('leaveSummary.totals.paid_leave', 1)
@@ -116,23 +116,23 @@ class LeaveReportingTest extends TestCase
             );
     }
 
-    public function test_employee_view_can_show_a_selected_fiscal_year(): void
+    public function test_employee_view_can_show_a_selected_year(): void
     {
         $admin = $this->admin();
         $employee = $this->employee();
-        $currentFiscalYear = Carbon::now()->month >= 7 ? Carbon::now()->year : Carbon::now()->year - 1;
-        $previousFiscalYear = $currentFiscalYear - 1;
+        $currentYear = (int) Carbon::now()->year;
+        $previousYear = $currentYear - 1;
 
-        $this->log($employee, 'leave', Carbon::create($previousFiscalYear, 8, 15, 10, 0));
+        $this->log($employee, 'leave', Carbon::create($previousYear, 8, 15, 10, 0));
         $this->log($employee, 'leave', Carbon::now()->startOfMonth()->addDays(2)->setTime(10, 0));
 
         $this->actingAs($admin, 'admin')
-            ->get('/admin-home/employee/view/' . $employee->id . '?fy=' . $previousFiscalYear)
+            ->get('/admin-home/employee/view/' . $employee->id . '?year=' . $previousYear)
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Backend/Employees/View')
-                ->where('selectedFiscalYear', $previousFiscalYear)
-                ->where('leaveSummary.label', sprintf('FY %d-%d', $previousFiscalYear, $previousFiscalYear + 1))
+                ->where('selectedYear', $previousYear)
+                ->where('leaveSummary.label', (string) $previousYear)
                 ->where('leaveSummary.totals.leave', 1)
                 ->where('leaveSummary.totals.total', 1)
                 ->has('leaveSummary.months', 12)

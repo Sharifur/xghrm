@@ -84,9 +84,9 @@
                     <div class="d-flex justify-content-between align-items-center flex-wrap margin-bottom-30">
                         <h4 class="mb-0">Leave Summary</h4>
                         <div class="d-flex align-items-center gap-2">
-                            <label class="mb-0">Fiscal Year</label>
-                            <select class="form-control" style="min-width: 180px;" v-model="selectedFiscalYear" @change="changeFiscalYear">
-                                <option v-for="year in fiscalYears" :key="year.value" :value="year.value">
+                            <label class="mb-0">Year</label>
+                            <select class="form-control" style="min-width: 140px;" v-model="selectedYear" @change="changeYear">
+                                <option v-for="year in years" :key="year.value" :value="year.value">
                                     {{ year.label }}
                                 </option>
                             </select>
@@ -150,7 +150,7 @@
                             </tbody>
                             <tfoot>
                             <tr>
-                                <th>Fiscal Year Total</th>
+                                <th>Year Total</th>
                                 <th>{{ leaveSummary.totals.leave }}</th>
                                 <th>{{ leaveSummary.totals.sick_leave }}</th>
                                 <th>{{ leaveSummary.totals.paid_leave }}</th>
@@ -183,7 +183,7 @@ export default {
     data(){
         return {
             activeTab: 'profile',
-            selectedFiscalYear: usePage().props.value.selectedFiscalYear,
+            selectedYear: usePage().props.value.selectedYear,
             employeeDetails : usePage().props.value.employeeDetails,
         }
     },
@@ -191,8 +191,8 @@ export default {
         leaveSummary(){
             return usePage().props.value.leaveSummary;
         },
-        fiscalYears(){
-            return usePage().props.value.fiscalYears || [];
+        years(){
+            return usePage().props.value.years || [];
         },
         isProjectManager(){
             return usePage().props.value.auth?.user?.role === 'project-manager';
@@ -202,9 +202,9 @@ export default {
          employeeStatus(status){
             return status === 1 ? 'Working' : 'Left Job';
         },
-        changeFiscalYear(){
+        changeYear(){
             router.get(route('admin.employee.view', this.employeeDetails.id), {
-                fy: this.selectedFiscalYear,
+                year: this.selectedYear,
             }, {
                 preserveScroll: true,
                 preserveState: true,
